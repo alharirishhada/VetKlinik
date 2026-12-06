@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Öğrenci No** | G221210574 |
-| **Ad Soyad** | Shhada Al Hariri |
+| **Ad Soyad** | SHHADA AL HARIRI |
 | **Ders Grubu** | 2. Öğretim A Grubu |
 | **GitHub** | https://github.com/alharirishhada/VetKlinik |
 
