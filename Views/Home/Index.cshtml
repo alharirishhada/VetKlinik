@@ -1,8 +1,57 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <h1 class="display-5 fw-bold">🐾 VetKlinik</h1>
+    <p class="fs-5 text-muted">
+        Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+    </p>
+    <p>
+        Evcil hayvanlarınızı kaydedin, aşı takvimini takip edin
+        ve uygun veteriner hekimden kolayca randevu alın.
+    </p>
+
+    @if (!User.Identity!.IsAuthenticated)
+    {
+        <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
+        <a class="btn btn-outline-primary btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+    }
+    else
+    {
+        <p class="fs-5">Hoş geldiniz, <strong>@User.Identity.Name</strong> 👋</p>
+    }
+</div>
+
+<div class="row text-center g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h3>🏥</h3>
+                <h5 class="card-title">Klinikler</h5>
+                <p class="card-text">Kliniklerimiz ve çalışma saatleri.</p>
+                <a asp-controller="Klinikler" asp-action="Index" class="btn btn-outline-secondary">Görüntüle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h3>💉</h3>
+                <h5 class="card-title">Hizmetler</h5>
+                <p class="card-text">Muayene, aşı, kısırlaştırma ve daha fazlası.</p>
+                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-secondary">Görüntüle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h3>📅</h3>
+                <h5 class="card-title">Randevu</h5>
+                <p class="card-text">Uygun hekim ve saati seçerek online randevu alın.</p>
+                <span class="btn btn-outline-secondary disabled">Yakında</span>
+            </div>
+        </div>
+    </div>
 </div>

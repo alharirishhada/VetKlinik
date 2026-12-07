@@ -12,5 +12,15 @@ namespace VetKlinik.Data
         }
 
         public DbSet<Klinik> Klinikler => Set<Klinik>();
+        public DbSet<Hizmet> Hizmetler => Set<Hizmet>();
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder); // Identity tabloları için gerekli
+
+            // SQLite decimal ile toplama/sıralama yapamaz, double olarak saklıyoruz
+            // (ciro raporunda Sum kullanabilmek için)
+            builder.Entity<Hizmet>().Property(h => h.Ucret).HasConversion<double>();
+        }
     }
 }

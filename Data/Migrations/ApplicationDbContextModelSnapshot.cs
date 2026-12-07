@@ -213,6 +213,37 @@ namespace VetKlinik.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("VetKlinik.Models.Hizmet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SureDakika")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Ucret")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId");
+
+                    b.ToTable("Hizmetler");
+                });
+
             modelBuilder.Entity("VetKlinik.Models.Klinik", b =>
                 {
                     b.Property<int>("Id")
@@ -291,6 +322,22 @@ namespace VetKlinik.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Hizmet", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Klinik", "Klinik")
+                        .WithMany("Hizmetler")
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Klinik", b =>
+                {
+                    b.Navigation("Hizmetler");
                 });
 #pragma warning restore 612, 618
         }

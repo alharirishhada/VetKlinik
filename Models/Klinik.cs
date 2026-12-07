@@ -26,5 +26,8 @@ namespace VetKlinik.Models
         [DataType(DataType.Time)]
         [Display(Name = "Kapanış Saati")]
         public TimeOnly KapanisSaati { get; set; } = new TimeOnly(18, 0);
+
+        // İlişki: bir klinikte birden fazla hizmet olur
+        public ICollection<Hizmet> Hizmetler { get; set; } = new List<Hizmet>();
     }
 }
