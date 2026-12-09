@@ -27,5 +27,8 @@ namespace VetKlinik.Models
         [Display(Name = "Klinik")]
         public int KlinikId { get; set; }
         public Klinik? Klinik { get; set; }
+
+        // Çoka-çok ilişki: bu hizmeti verebilen veterinerler
+        public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();
     }
 }

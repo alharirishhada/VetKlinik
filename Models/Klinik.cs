@@ -29,5 +29,6 @@ namespace VetKlinik.Models
 
         // İlişki: bir klinikte birden fazla hizmet olur
         public ICollection<Hizmet> Hizmetler { get; set; } = new List<Hizmet>();
+        public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();
     }
 }

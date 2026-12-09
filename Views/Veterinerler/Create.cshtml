@@ -1,0 +1,59 @@
+@model VetKlinik.Models.Veteriner
+
+@{
+    ViewData["Title"] = "Yeni Veteriner";
+    var hizmetler = (List<VetKlinik.Models.Hizmet>)ViewData["Hizmetler"]!;
+    var seciliIdler = (List<int>)ViewData["SeciliHizmetIdler"]!;
+}
+
+<h1>Yeni Veteriner</h1>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="KlinikId" class="form-label"></label>
+                <select asp-for="KlinikId" class="form-select" asp-items="ViewBag.KlinikId"></select>
+                <span asp-validation-for="KlinikId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" />
+                <span asp-validation-for="AdSoyad" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Uzmanlik" class="form-label"></label>
+                <input asp-for="Uzmanlik" class="form-control" placeholder="Örn: Küçük hayvan, Cerrahi" />
+                <span asp-validation-for="Uzmanlik" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Telefon" class="form-label"></label>
+                <input asp-for="Telefon" class="form-control" />
+                <span asp-validation-for="Telefon" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Verebildiği Hizmetler</label>
+                @foreach (var h in hizmetler)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="seciliHizmetIdler"
+                               value="@h.Id" id="hizmet_@h.Id" checked="@seciliIdler.Contains(h.Id)" />
+                        <label class="form-check-label" for="hizmet_@h.Id">@h.Ad (@h.SureDakika dk)</label>
+                    </div>
+                }
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

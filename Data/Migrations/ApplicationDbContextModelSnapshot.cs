@@ -17,6 +17,21 @@ namespace VetKlinik.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("HizmetVeteriner", b =>
+                {
+                    b.Property<int>("HizmetlerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinerlerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("HizmetlerId", "VeterinerlerId");
+
+                    b.HasIndex("VeterinerlerId");
+
+                    b.ToTable("HizmetVeteriner");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -273,6 +288,75 @@ namespace VetKlinik.Data.Migrations
                     b.ToTable("Klinikler");
                 });
 
+            modelBuilder.Entity("VetKlinik.Models.MusaitlikSaati", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("BaslangicSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("BitisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinerId");
+
+                    b.ToTable("MusaitlikSaatleri");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Veteriner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AdSoyad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Telefon")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Uzmanlik")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId");
+
+                    b.ToTable("Veterinerler");
+                });
+
+            modelBuilder.Entity("HizmetVeteriner", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Hizmet", null)
+                        .WithMany()
+                        .HasForeignKey("HizmetlerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Models.Veteriner", null)
+                        .WithMany()
+                        .HasForeignKey("VeterinerlerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -335,9 +419,38 @@ namespace VetKlinik.Data.Migrations
                     b.Navigation("Klinik");
                 });
 
+            modelBuilder.Entity("VetKlinik.Models.MusaitlikSaati", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Veteriner", "Veteriner")
+                        .WithMany("MusaitlikSaatleri")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Veteriner", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Klinik", "Klinik")
+                        .WithMany("Veterinerler")
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+                });
+
             modelBuilder.Entity("VetKlinik.Models.Klinik", b =>
                 {
                     b.Navigation("Hizmetler");
+
+                    b.Navigation("Veterinerler");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Veteriner", b =>
+                {
+                    b.Navigation("MusaitlikSaatleri");
                 });
 #pragma warning restore 612, 618
         }

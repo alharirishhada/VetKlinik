@@ -13,6 +13,8 @@ namespace VetKlinik.Data
 
         public DbSet<Klinik> Klinikler => Set<Klinik>();
         public DbSet<Hizmet> Hizmetler => Set<Hizmet>();
+        public DbSet<Veteriner> Veterinerler => Set<Veteriner>();
+        public DbSet<MusaitlikSaati> MusaitlikSaatleri => Set<MusaitlikSaati>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
