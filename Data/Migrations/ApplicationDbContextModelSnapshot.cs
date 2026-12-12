@@ -228,6 +228,43 @@ namespace VetKlinik.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("VetKlinik.Models.EvcilHayvan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DogumTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Irk")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Kilo")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("SahipId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SahipId");
+
+                    b.ToTable("EvcilHayvanlar");
+                });
+
             modelBuilder.Entity("VetKlinik.Models.Hizmet", b =>
                 {
                     b.Property<int>("Id")
@@ -406,6 +443,17 @@ namespace VetKlinik.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.EvcilHayvan", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Sahip")
+                        .WithMany()
+                        .HasForeignKey("SahipId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sahip");
                 });
 
             modelBuilder.Entity("VetKlinik.Models.Hizmet", b =>

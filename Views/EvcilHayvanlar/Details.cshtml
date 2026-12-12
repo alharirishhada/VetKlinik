@@ -1,0 +1,31 @@
+﻿@model VetKlinik.Models.EvcilHayvan
+
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<h1>🐾 @Model.Ad</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Türü</dt>
+    <dd class="col-sm-9">@Model.Tur</dd>
+
+    <dt class="col-sm-3">Irkı</dt>
+    <dd class="col-sm-9">@Model.Irk</dd>
+
+    <dt class="col-sm-3">Doğum Tarihi</dt>
+    <dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+
+    <dt class="col-sm-3">Kilo</dt>
+    <dd class="col-sm-9">@Model.Kilo kg</dd>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <dt class="col-sm-3">Sahibi</dt>
+        <dd class="col-sm-9">@Model.Sahip?.Email</dd>
+    }
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>

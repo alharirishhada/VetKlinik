@@ -23,7 +23,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-
+                        @if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a>
+                            </li>
+                        }
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item dropdown">
@@ -35,6 +40,7 @@
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="MusaitlikSaatleri" asp-action="Index">Müsaitlik Saatleri</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlar</a></li>
                                 </ul>
                             </li>
                         }

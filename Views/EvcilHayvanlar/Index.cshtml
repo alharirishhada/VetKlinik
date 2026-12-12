@@ -1,0 +1,57 @@
+﻿@model IEnumerable<VetKlinik.Models.EvcilHayvan>
+
+@{
+    var adminMi = User.IsInRole("Admin");
+    ViewData["Title"] = adminMi ? "Evcil Hayvanlar" : "Hayvanlarım";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">+ Yeni Hayvan</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı hayvan yok.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Adı</th>
+                <th>Türü</th>
+                <th>Irkı</th>
+                <th>Doğum Tarihi</th>
+                <th>Kilo</th>
+                @if (adminMi)
+                {
+                    <th>Sahibi</th>
+                }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Ad</td>
+                    <td>@item.Tur</td>
+                    <td>@item.Irk</td>
+                    <td>@item.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@item.Kilo kg</td>
+                    @if (adminMi)
+                    {
+                        <td>@item.Sahip?.Email</td>
+                    }
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detay</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
