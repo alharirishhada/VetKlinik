@@ -21,7 +21,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
 })
-    .AddRoles<IdentityRole>()   // rol desteği
+        .AddRoles<IdentityRole>()                          // rol desteği
+    .AddUserManager<VetKlinik.Data.UyeUserManager>()   // yeni üyeye otomatik "Uye" rolü
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 

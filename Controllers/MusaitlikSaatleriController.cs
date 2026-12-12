@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VetKlinik.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class MusaitlikSaatleriController : Controller
 {
     private readonly ApplicationDbContext _context;

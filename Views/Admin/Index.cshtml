@@ -1,0 +1,48 @@
+﻿@model VetKlinik.Models.AdminPanelViewModel
+
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h1>Admin Paneli</h1>
+<hr />
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h2>@Model.KlinikSayisi</h2>
+                <p class="mb-2">Klinik</p>
+                <a asp-controller="Klinikler" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h2>@Model.HizmetSayisi</h2>
+                <p class="mb-2">Hizmet</p>
+                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h2>@Model.VeterinerSayisi</h2>
+                <p class="mb-2">Veteriner</p>
+                <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h2>@Model.UyeSayisi</h2>
+                <p class="mb-2">Üye</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="MusaitlikSaatleri" asp-action="Index" class="btn btn-outline-secondary">Müsaitlik Saatleri</a>
