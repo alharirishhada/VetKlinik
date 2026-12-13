@@ -31,5 +31,7 @@ namespace VetKlinik.Models
         public ICollection<Hizmet> Hizmetler { get; set; } = new List<Hizmet>();
         // Veterinerin haftalık müsaitlik saatleri
         public ICollection<MusaitlikSaati> MusaitlikSaatleri { get; set; } = new List<MusaitlikSaati>();
+
+        public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
     }
 }

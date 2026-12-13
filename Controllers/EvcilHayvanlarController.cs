@@ -46,7 +46,9 @@ public class EvcilHayvanlarController : Controller
     {
         if (id == null) return NotFound();
 
-        var hayvan = await ErisilebilenHayvanlar().FirstOrDefaultAsync(e => e.Id == id);
+        var hayvan = await ErisilebilenHayvanlar()
+            .Include(e => e.AsiKayitlari)   // aşı kayıtlarını da getir
+            .FirstOrDefaultAsync(e => e.Id == id);
         if (hayvan == null) return NotFound();
 
         return View(hayvan);

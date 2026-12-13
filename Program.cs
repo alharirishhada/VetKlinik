@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,9 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
         .AddRoles<IdentityRole>()                          // rol desteği
     .AddUserManager<VetKlinik.Data.UyeUserManager>()   // yeni üyeye otomatik "Uye" rolü
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Randevu iş kuralları servisi (MVC, API ve MCP ortak kullanır)
+builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

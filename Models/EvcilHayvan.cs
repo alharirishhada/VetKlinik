@@ -37,5 +37,8 @@ namespace VetKlinik.Models
         [ValidateNever]
         [Display(Name = "Sahibi")]
         public IdentityUser? Sahip { get; set; }
+
+        // İlişki: bir hayvanın birden fazla aşı kaydı olur
+        public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
     }
 }
