@@ -151,9 +151,17 @@ namespace VetKlinik.Services
                 var saatler = gunAraliklari.Any()
                     ? string.Join(", ", gunAraliklari.Select(m => $"{m.BaslangicSaati:HH:mm}-{m.BitisSaati:HH:mm}"))
                     : "bu gün çalışmıyor";
+
+                // Başlangıç saati çalışma aralığının içinde mi? (o zaman sorun hizmet süresidir)
+                bool baslangicIcerde = gunAraliklari.Any(m =>
+                    m.BaslangicSaati <= baslangicSaati && baslangicSaati < m.BitisSaati);
+
+                var neden = baslangicIcerde
+                    ? $"{hizmet.SureDakika} dk süren hizmet, çalışma saati bitmeden tamamlanamıyor"
+                    : "seçilen saat çalışma saatleri dışında";
+
                 return RandevuSonucu.Hatali(
-                    $"{veteriner.AdSoyad} bu saatte müsait değil ({hizmet.SureDakika} dk süren hizmet sığmıyor). " +
-                    $"{gunAdi} günü müsaitlik: {saatler}.");
+                    $"{veteriner.AdSoyad} bu saatte müsait değil: {neden}. {gunAdi} günü müsaitlik: {saatler}.");
             }
 
             var gunRandevulari = await GunRandevulariAsync(DateOnly.FromDateTime(baslangic));

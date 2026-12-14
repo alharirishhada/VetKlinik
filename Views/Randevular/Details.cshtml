@@ -1,0 +1,39 @@
+﻿@model VetKlinik.Models.Randevu
+
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<h1>Randevu Detayı</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9"><span class="badge @Model.Durum.RozetSinifi()">@Model.Durum.Ad()</span></dd>
+
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") – @Model.BitisZamani.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur)</dd>
+
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Hizmet?.Ad</dd>
+
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.SureDakika dk</dd>
+
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") ₺</dd>
+
+    <dt class="col-sm-3">Oluşturulma</dt>
+    <dd class="col-sm-9">@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Muayene Notu</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "-" : Model.MuayeneNotu)</dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>

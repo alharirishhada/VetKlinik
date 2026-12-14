@@ -39,6 +39,12 @@ namespace VetKlinik.Data
                 .HasOne(r => r.Hizmet).WithMany()
                 .HasForeignKey(r => r.HizmetId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Kullanıcı hesabı silinirse veteriner kaydı kalır, bağlantı boşalır
+            builder.Entity<Veteriner>()
+                .HasOne(v => v.Kullanici).WithMany()
+                .HasForeignKey(v => v.KullaniciId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

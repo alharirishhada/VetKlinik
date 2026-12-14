@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using VetKlinik.Models;
 
 namespace VetKlinik.Models
 {
@@ -10,4 +11,26 @@ namespace VetKlinik.Models
         [Display(Name = "Tamamlandı")] Tamamlandi = 3,
         [Display(Name = "İptal Edildi")] IptalEdildi = 4
     }
+}
+
+// Durum için Türkçe ad ve Bootstrap renk sınıfı
+public static class RandevuDurumuUzantilari
+{
+    public static string Ad(this RandevuDurumu durum) => durum switch
+    {
+        RandevuDurumu.Bekliyor => "Bekliyor",
+        RandevuDurumu.Onaylandi => "Onaylandı",
+        RandevuDurumu.Reddedildi => "Reddedildi",
+        RandevuDurumu.Tamamlandi => "Tamamlandı",
+        _ => "İptal Edildi"
+    };
+
+    public static string RozetSinifi(this RandevuDurumu durum) => durum switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-primary",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        RandevuDurumu.Tamamlandi => "bg-success",
+        _ => "bg-secondary"
+    };
 }

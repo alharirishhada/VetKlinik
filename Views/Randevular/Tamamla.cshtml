@@ -1,0 +1,38 @@
+﻿@model VetKlinik.Models.Randevu
+
+@{
+    ViewData["Title"] = "Randevuyu Tamamla";
+}
+
+<h1>Randevuyu Tamamla</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") – @Model.BitisZamani.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur, @Model.EvcilHayvan?.Irk)</dd>
+
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Hizmet?.Ad</dd>
+
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+</dl>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
+            <div class="mb-3">
+                <label class="form-label fw-bold">Muayene Notu</label>
+                <textarea name="muayeneNotu" class="form-control" rows="6"
+                          placeholder="Örn: Genel durumu iyi. Kilo normal. 6 ay sonra kontrol önerilir.">@Model.MuayeneNotu</textarea>
+                <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet ve Tamamla</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

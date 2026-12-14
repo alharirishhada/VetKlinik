@@ -28,6 +28,35 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 // Randevu iş kuralları servisi (MVC, API ve MCP ortak kullanır)
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<AsiServisi>();
+
+// REST API dokümantasyonu ve test sayfası (Swagger)
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// API ve MCP isteklerinde giriş yapılmamışsa login sayfasına yönlendirmek yerine
+// 401 (yetkisiz) / 403 (yasak) döndür
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -41,6 +70,10 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+
+    // Swagger: /swagger adresinde API test sayfası
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 else
 {

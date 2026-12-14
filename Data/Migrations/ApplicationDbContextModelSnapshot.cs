@@ -436,6 +436,9 @@ namespace VetKlinik.Data.Migrations
                     b.Property<int>("KlinikId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("KullaniciId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Telefon")
                         .HasColumnType("TEXT");
 
@@ -447,6 +450,8 @@ namespace VetKlinik.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("KlinikId");
+
+                    b.HasIndex("KullaniciId");
 
                     b.ToTable("Veterinerler");
                 });
@@ -596,7 +601,14 @@ namespace VetKlinik.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Klinik");
+
+                    b.Navigation("Kullanici");
                 });
 
             modelBuilder.Entity("VetKlinik.Models.EvcilHayvan", b =>

@@ -1,0 +1,101 @@
+﻿@model VetKlinik.Models.RandevuAlViewModel
+
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h1>📅 Randevu Al</h1>
+<hr />
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">⚠️ @TempData["Hata"]</div>
+}
+
+@if (!Model.Hayvanlar!.Any())
+{
+    <div class="alert alert-warning">
+        Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.
+        <a asp-controller="EvcilHayvanlar" asp-action="Create">Hayvan Ekle</a>
+    </div>
+}
+else
+{
+    <form asp-action="Create" method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label">Evcil Hayvan</label>
+            <select name="evcilHayvanId" class="form-select" asp-items="Model.Hayvanlar" required></select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Hizmet</label>
+            <select name="hizmetId" class="form-select" asp-items="Model.Hizmetler" required></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Tarih</label>
+            <input type="date" name="tarih" class="form-control"
+                   value="@Model.Tarih?.ToString("yyyy-MM-dd")"
+                   min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Uygun Saatleri Göster</button>
+        </div>
+    </form>
+}
+
+@if (Model.AramaYapildi && Model.Tarih.HasValue)
+{
+    var tarihMetni = Model.Tarih.Value.ToString("yyyy-MM-dd");
+    var gunAdi = VetKlinik.Models.MusaitlikSaati.GunAdi(Model.Tarih.Value.DayOfWeek);
+
+    <h4 class="mb-3">@Model.Tarih.Value.ToString("dd.MM.yyyy") (@gunAdi) – Uygun Saatler</h4>
+
+    @if (!Model.UygunSaatler.Any())
+    {
+        <div class="alert alert-info">Bu tarihte bu hizmet için uygun saat bulunamadı. Lütfen başka bir tarih deneyin.</div>
+    }
+    else
+    {
+        @foreach (var grup in Model.UygunSaatler.GroupBy(s => s.VeterinerAdi))
+        {
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">👩‍⚕️ @grup.Key</h5>
+                    @foreach (var s in grup)
+                    {
+                        <form asp-action="Create" method="post" class="d-inline">
+                            <input type="hidden" name="evcilHayvanId" value="@Model.EvcilHayvanId" />
+                            <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                            <input type="hidden" name="veterinerId" value="@s.VeterinerId" />
+                            <input type="hidden" name="tarih" value="@tarihMetni" />
+                            <input type="hidden" name="saat" value="@s.Baslangic.ToString("HH:mm")" />
+                            <button type="submit" class="btn btn-outline-success btn-sm m-1">@s.Baslangic.ToString("HH:mm")</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+
+    <div class="card border-secondary mt-4">
+        <div class="card-body">
+            <h5>Belirli bir saat dene</h5>
+            <p class="text-muted small mb-3">
+                Sistem seçtiğiniz saatin uygun olup olmadığını kontrol eder; uygun değilse nedenini açıklar.
+            </p>
+            <form asp-action="Create" method="post" class="row g-2">
+                <input type="hidden" name="evcilHayvanId" value="@Model.EvcilHayvanId" />
+                <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                <input type="hidden" name="tarih" value="@tarihMetni" />
+                <div class="col-md-5">
+                    <select name="veterinerId" class="form-select" asp-items="Model.Veterinerler"></select>
+                </div>
+                <div class="col-md-3">
+                    <input type="time" name="saat" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-secondary w-100">Bu Saate Randevu Al</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

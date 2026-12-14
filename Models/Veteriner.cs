@@ -20,6 +20,11 @@ namespace VetKlinik.Models
         [Display(Name = "Telefon")]
         public string? Telefon { get; set; }
 
+        // Veterinerin sisteme giriş yaptığı hesap ("Veteriner" rolü)
+        [Display(Name = "Kullanıcı Hesabı")]
+        public string? KullaniciId { get; set; }
+        public Microsoft.AspNetCore.Identity.IdentityUser? Kullanici { get; set; }
+
         // İlişki: her veteriner bir klinikte çalışır
         [Required(ErrorMessage = "Lütfen bir klinik seçiniz.")]
         [Display(Name = "Klinik")]
