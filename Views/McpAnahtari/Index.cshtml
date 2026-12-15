@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "MCP Anahtarım";
+    var anahtar = ViewData["Anahtar"] as string;
+    var adres = ViewData["McpAdresi"] as string;
+}
+
+<h1>🤖 MCP Anahtarım</h1>
+<p class="text-muted">
+    Yapay zekâ asistanları (Claude Desktop, VS Code, MCP Inspector vb.) bu anahtarla VetKlinik'e bağlanır.
+    Araçlar sadece <strong>sizin</strong> verilerinizi döndürür. Anahtarınızı kimseyle paylaşmayın.
+</p>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Basari"]</div>
+}
+
+<div class="card mb-3 shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">MCP Adresi</dt>
+            <dd class="col-sm-9"><code>@adres</code></dd>
+
+            <dt class="col-sm-3">Anahtar</dt>
+            <dd class="col-sm-9">
+                @if (anahtar != null)
+                {
+                    <code class="user-select-all">@anahtar</code>
+                }
+                else
+                {
+                    <span class="text-muted">Henüz anahtar oluşturulmadı.</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">HTTP Başlığı</dt>
+            <dd class="col-sm-9"><code>Authorization: Bearer @(anahtar ?? "<anahtar>")</code></dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Olustur" method="post">
+    <button type="submit" class="btn btn-primary"
+            onclick="return confirm('Yeni anahtar oluşturulursa eski anahtar geçersiz olur. Devam edilsin mi?');">
+        @(anahtar == null ? "Anahtar Oluştur" : "Yeni Anahtar Oluştur")
+    </button>
+</form>
+
+<h4 class="mt-4">Kullanılabilir Araçlar</h4>
+<ul>
+    <li><code>uygun_saatler(hizmet, tarih)</code> – o gün boş olan hekim ve saatleri listeler</li>
+    <li><code>asi_takvimi(hayvanAdi)</code> – evcil hayvanın geçmiş ve yaklaşan aşıları</li>
+    <li><code>randevu_olustur(hayvanAdi, hizmet, veterinerId, tarih, saat)</code> – "Bekliyor" durumunda randevu oluşturur</li>
+</ul>

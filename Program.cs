@@ -1,16 +1,19 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ---------------- Veritabanı (SQLite) ----------------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+// ---------------- Kimlik (Identity) + roller ----------------
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
@@ -22,20 +25,23 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
 })
-        .AddRoles<IdentityRole>()                          // rol desteği
-    .AddUserManager<VetKlinik.Data.UyeUserManager>()   // yeni üyeye otomatik "Uye" rolü
+    .AddRoles<IdentityRole>()                 // rol desteği
+    .AddUserManager<UyeUserManager>()         // yeni üyeye otomatik "Uye" rolü
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// Randevu iş kuralları servisi (MVC, API ve MCP ortak kullanır)
-builder.Services.AddScoped<RandevuServisi>();
-builder.Services.AddScoped<AsiServisi>();
+// ---------------- MCP: anahtar (Bearer) ile kimlik doğrulama ----------------
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarDogrulayici>(McpAnahtarDogrulayici.SemaAdi, null);
 
-// REST API dokümantasyonu ve test sayfası (Swagger)
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddAuthorization(options =>
+{
+    // MCP ucu sadece geçerli MCP anahtarıyla kullanılabilir
+    options.AddPolicy("McpPolitikasi", policy => policy
+        .AddAuthenticationSchemes(McpAnahtarDogrulayici.SemaAdi)
+        .RequireAuthenticatedUser());
+});
 
-// API ve MCP isteklerinde giriş yapılmamışsa login sayfasına yönlendirmek yerine
-// 401 (yetkisiz) / 403 (yasak) döndür
+// API isteklerinde login sayfasına yönlendirmek yerine 401 / 403 döndür
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Events.OnRedirectToLogin = context =>
@@ -56,17 +62,31 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// ---------------- İş kuralları servisleri (MVC, API ve MCP ortak) ----------------
+builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<AsiServisi>();
+builder.Services.AddHttpContextAccessor();
+
+// ---------------- REST API dokümantasyonu (Swagger) ----------------
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// ---------------- MCP sunucusu ----------------
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)   // her istek bağımsız
+    .WithTools<VetKlinikMcpAraclari>();                        // 3 araç
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
 // Rolleri ve admin hesabını oluştur
 using (var scope = app.Services.CreateScope())
 {
-    await VetKlinik.Data.RolVeAdminOlusturucu.OlusturAsync(scope.ServiceProvider);
+    await RolVeAdminOlusturucu.OlusturAsync(scope.ServiceProvider);
 }
 
-// Configure the HTTP request pipeline.
+// ---------------- HTTP istek hattı ----------------
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -78,13 +98,13 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -96,5 +116,8 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+// MCP ucu: /mcp — sadece geçerli MCP anahtarıyla erişilebilir
+app.MapMcp("/mcp").RequireAuthorization("McpPolitikasi");
 
 app.Run();

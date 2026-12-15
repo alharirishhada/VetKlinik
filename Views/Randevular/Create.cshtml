@@ -1,4 +1,13 @@
-﻿@model VetKlinik.Models.RandevuAlViewModel
+﻿@* =====================================================================
+   Randevu Al sayfası (Randevular/Create)
+   Akış:
+     1) Üye hayvanı, hizmeti ve tarihi seçer (GET formu).
+     2) Sistem RandevuServisi ile o güne ait uygun saatleri hesaplar
+        (veterinerin müsaitlik saatleri + hizmet süresi + mevcut randevular).
+     3) Üye bir saat butonuna tıklar (POST) -> randevu "Bekliyor" durumunda oluşur.
+   ===================================================================== *@
+
+@model VetKlinik.Models.RandevuAlViewModel
 
 @{
     ViewData["Title"] = "Randevu Al";
@@ -7,11 +16,13 @@
 <h1>📅 Randevu Al</h1>
 <hr />
 
+@* Controller'dan gelen hata mesajı (ör. saat dolu, çalışma saati dışında) *@
 @if (TempData["Hata"] != null)
 {
     <div class="alert alert-danger">⚠️ @TempData["Hata"]</div>
 }
 
+@* Kullanıcının hiç hayvanı yoksa randevu alamaz; önce hayvan eklemesi istenir *@
 @if (!Model.Hayvanlar!.Any())
 {
     <div class="alert alert-warning">
@@ -21,9 +32,11 @@
 }
 else
 {
+    @* 1. ADIM: Arama formu (GET) – seçimler URL'ye eklenir, sayfa uygun saatlerle yeniden yüklenir *@
     <form asp-action="Create" method="get" class="row g-3 mb-4">
         <div class="col-md-4">
             <label class="form-label">Evcil Hayvan</label>
+            @* Sadece giriş yapan kullanıcının kendi hayvanları listelenir *@
             <select name="evcilHayvanId" class="form-select" asp-items="Model.Hayvanlar" required></select>
         </div>
         <div class="col-md-4">
@@ -32,6 +45,7 @@ else
         </div>
         <div class="col-md-2">
             <label class="form-label">Tarih</label>
+            @* min = bugün -> istemci tarafında geçmiş tarih seçilemez (sunucu da ayrıca kontrol eder) *@
             <input type="date" name="tarih" class="form-control"
                    value="@Model.Tarih?.ToString("yyyy-MM-dd")"
                    min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
@@ -42,9 +56,11 @@ else
     </form>
 }
 
+@* 2. ADIM: Arama yapıldıysa sonuçlar gösterilir *@
 @if (Model.AramaYapildi && Model.Tarih.HasValue)
 {
     var tarihMetni = Model.Tarih.Value.ToString("yyyy-MM-dd");
+    // Gün adını Türkçe göstermek için yardımcı metot (Pazartesi, Salı...)
     var gunAdi = VetKlinik.Models.MusaitlikSaati.GunAdi(Model.Tarih.Value.DayOfWeek);
 
     <h4 class="mb-3">@Model.Tarih.Value.ToString("dd.MM.yyyy") (@gunAdi) – Uygun Saatler</h4>
@@ -55,14 +71,18 @@ else
     }
     else
     {
+        @* Uygun saatler veterinere göre gruplanır (LINQ GroupBy); her veteriner ayrı bir kartta *@
         @foreach (var grup in Model.UygunSaatler.GroupBy(s => s.VeterinerAdi))
         {
             <div class="card mb-3 shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title">👩‍⚕️ @grup.Key</h5>
+                    @* 3. ADIM: Her saat butonu kendi küçük POST formudur;
+                       gerekli bilgiler gizli alanlarla (hidden) gönderilir *@
                     @foreach (var s in grup)
                     {
                         <form asp-action="Create" method="post" class="d-inline">
+                            @* CSRF koruması: asp-action'lı form token'ı otomatik ekler *@
                             <input type="hidden" name="evcilHayvanId" value="@Model.EvcilHayvanId" />
                             <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
                             <input type="hidden" name="veterinerId" value="@s.VeterinerId" />
@@ -76,6 +96,9 @@ else
         }
     }
 
+    @* Alternatif: Kullanıcı listede olmayan belirli bir saati deneyebilir.
+       Sunucu (RandevuServisi) saati kontrol eder; uygun değilse nedenini
+       (çalışma saati dışında / hizmet süresi sığmıyor / saat dolu) mesaj olarak döner. *@
     <div class="card border-secondary mt-4">
         <div class="card-body">
             <h5>Belirli bir saat dene</h5>
@@ -87,6 +110,7 @@ else
                 <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
                 <input type="hidden" name="tarih" value="@tarihMetni" />
                 <div class="col-md-5">
+                    @* Sadece seçilen hizmeti veren veterinerler listelenir *@
                     <select name="veterinerId" class="form-select" asp-items="Model.Veterinerler"></select>
                 </div>
                 <div class="col-md-3">
