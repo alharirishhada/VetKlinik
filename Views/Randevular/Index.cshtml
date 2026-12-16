@@ -1,15 +1,30 @@
-﻿@model IEnumerable<VetKlinik.Models.Randevu>
+﻿@* =====================================================================
+   Randevu listesi (Randevular/Index)
+   - Admin     : "Tüm Randevular" -> sistemdeki bütün randevuları görür.
+   - Veteriner : sadece kendisine ait randevuları görür.
+   - Üye       : sadece kendi hayvanlarının randevularını görür.
+   Filtreleme controller'daki ErisilebilenRandevular() metodunda yapılır;
+   bu sayfa sadece role göre hangi butonların görüneceğini belirler.
+   ===================================================================== *@
+
+@model IEnumerable<VetKlinik.Models.Randevu>
 @using VetKlinik.Models
 
 @{
+    // Giriş yapan kullanıcının rolleri
     var adminMi = User.IsInRole("Admin");
     var veterinerMi = User.IsInRole("Veteriner");
+
+    // Onaylama / reddetme / tamamlama yetkisi: Admin veya Veteriner
     var yonetebilir = adminMi || veterinerMi;
+
+    // Başlık role göre değişir
     ViewData["Title"] = adminMi ? "Tüm Randevular" : "Randevularım";
 }
 
 <h1>@ViewData["Title"]</h1>
 
+@* Controller'dan TempData ile gelen başarı / hata mesajları *@
 @if (TempData["Basari"] != null)
 {
     <div class="alert alert-success">✅ @TempData["Basari"]</div>
@@ -19,6 +34,7 @@
     <div class="alert alert-danger">⚠️ @TempData["Hata"]</div>
 }
 
+@* Veteriner randevu almaz; bu buton sadece Üye ve Admin için gösterilir *@
 @if (!veterinerMi)
 {
     <p><a asp-action="Create" class="btn btn-success">+ Randevu Al</a></p>
@@ -39,6 +55,7 @@ else
                 <th>Veteriner</th>
                 <th>Ücret</th>
                 <th>Durum</th>
+                @* "Sahibi" sütunu sadece Admin ve Veteriner için anlamlıdır *@
                 @if (yonetebilir)
                 {
                     <th>Sahibi</th>
@@ -50,20 +67,31 @@ else
             @foreach (var r in Model)
             {
                 <tr>
+                    @* BitisZamani veritabanında tutulmaz ([NotMapped]);
+                       BaslangicZamani + SureDakika ile hesaplanır *@
                     <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") – @r.BitisZamani.ToString("HH:mm")</td>
                     <td>@r.EvcilHayvan?.Ad</td>
                     <td>@r.Hizmet?.Ad</td>
                     <td>@r.Veteriner?.AdSoyad</td>
+                    @* Ücret, randevu oluşturulduğu andaki fiyattır (hizmet fiyatı sonradan değişse de korunur) *@
                     <td>@r.Ucret.ToString("N0") ₺</td>
+                    @* Durum rozeti: RandevuDurumuUzantilari sınıfındaki Ad() ve RozetSinifi() metotları *@
                     <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.Ad()</span></td>
                     @if (yonetebilir)
                     {
                         <td>@r.EvcilHayvan?.Sahip?.Email</td>
                     }
                     <td>
-                        <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">Sil</a>
+                        @* Silme işlemi sadece Admin içindir.
+                           Controller'daki Delete action'ı da [Authorize(Roles = "Admin")] ile korunur;
+                           buton diğer rollere gösterilmez (Access Denied sayfasına düşmemeleri için) *@
+                        @if (adminMi)
+                        {
+                            <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">Sil</a>
+                        }
 
-                        @* Admin / veteriner: bekleyen randevuyu onayla veya reddet *@
+                        @* Admin / veteriner: bekleyen randevuyu onayla veya reddet.
+                           Durum değiştiren işlemler POST ile yapılır (CSRF korumalı) *@
                         @if (yonetebilir && r.Durum == RandevuDurumu.Bekliyor)
                         {
                             <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
@@ -74,18 +102,20 @@ else
                             </form>
                         }
 
-                        @* Admin / veteriner: onaylanan randevuyu tamamla (muayene notu) *@
+                        @* Admin / veteriner: onaylanan randevuyu tamamla (muayene notu yazılır) *@
                         @if (yonetebilir && r.Durum == RandevuDurumu.Onaylandi)
                         {
                             <a asp-action="Tamamla" asp-route-id="@r.Id" class="btn btn-sm btn-primary">Tamamla</a>
                         }
 
-                        @* Üye / admin: ileri tarihli randevuyu iptal et *@
+                        @* Üye / admin: ileri tarihli, bekleyen veya onaylı randevuyu iptal et.
+                           Geçmiş veya tamamlanmış randevu iptal edilemez *@
                         @if (!veterinerMi
                              && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
                              && r.BaslangicZamani > DateTime.Now)
                         {
                             <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline">
+                                @* İstemci tarafında onay penceresi *@
                                 <button type="submit" class="btn btn-sm btn-outline-danger"
                                         onclick="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
                                     İptal
