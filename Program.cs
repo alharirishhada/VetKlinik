@@ -83,9 +83,16 @@ var app = builder.Build();
 // Rolleri ve admin hesabını oluştur
 using (var scope = app.Services.CreateScope())
 {
-    await RolVeAdminOlusturucu.OlusturAsync(scope.ServiceProvider);
-}
+    // 1) Veritabanını ve tabloları otomatik oluştur (bekleyen migration'ları uygula)
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
 
+    // 2) Rolleri ve Admin hesabını oluştur
+    await RolVeAdminOlusturucu.OlusturAsync(scope.ServiceProvider);
+
+    // 3) Veritabanı boşsa örnek verileri ekle
+    await OrnekVeriOlusturucu.OlusturAsync(scope.ServiceProvider);
+}
 // ---------------- HTTP istek hattı ----------------
 if (app.Environment.IsDevelopment())
 {
