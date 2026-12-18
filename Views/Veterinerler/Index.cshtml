@@ -37,7 +37,13 @@
                 <td>@item.AdSoyad</td>
                 <td>@item.Uzmanlik</td>
                 <td>@item.Klinik?.Ad</td>
-                <td>@string.Join(", ", item.Hizmetler.Select(h => h.Ad))</td>
+                <td>
+                    @* Hekimin verdiği hizmetler: her biri küçük bir rozet *@
+                    @foreach (var h in item.Hizmetler.OrderBy(h => h.Ad))
+                    {
+                        <span class="vk-rozet">@h.Ad</span>
+                    }
+                </td>
                 <td>
                     @if (item.Kullanici != null)
                     {

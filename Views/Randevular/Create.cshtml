@@ -76,7 +76,7 @@ else
         {
             <div class="card mb-3 shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">👩‍⚕️ @grup.Key</h5>
+                    <h5 class="card-title fw-semibold mb-3">@grup.Key</h5>
                     @* 3. ADIM: Her saat butonu kendi küçük POST formudur;
                        gerekli bilgiler gizli alanlarla (hidden) gönderilir *@
                     @foreach (var s in grup)
@@ -99,7 +99,7 @@ else
     @* Alternatif: Kullanıcı listede olmayan belirli bir saati deneyebilir.
        Sunucu (RandevuServisi) saati kontrol eder; uygun değilse nedenini
        (çalışma saati dışında / hizmet süresi sığmıyor / saat dolu) mesaj olarak döner. *@
-    <div class="card border-secondary mt-4">
+    <div class="card mt-4">
         <div class="card-body">
             <h5>Belirli bir saat dene</h5>
             <p class="text-muted small mb-3">
@@ -117,7 +117,7 @@ else
                     <input type="time" name="saat" class="form-control" required />
                 </div>
                 <div class="col-md-4">
-                    <button type="submit" class="btn btn-secondary w-100">Bu Saate Randevu Al</button>
+                    <button type="submit" class="btn btn-outline-primary w-100">Bu Saate Randevu Al</button>
                 </div>
             </form>
         </div>

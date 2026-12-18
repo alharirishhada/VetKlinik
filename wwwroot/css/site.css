@@ -340,7 +340,7 @@ main > h1:first-child {
     }
 
 /* Arama / filtre formları (ör. Randevu Al): beyaz kutu */
-main form.row {
+main > form.row  {
     background: #fff;
     border: 1px solid var(--vk-kenar);
     border-radius: 12px;
@@ -350,25 +350,68 @@ main form.row {
     box-shadow: 0 4px 14px rgba(15, 118, 110, 0.06);
 }
 
+/* ---------- 12) İkincil butonlar (Listeye Dön, Vazgeç...): sade beyaz ---------- */
+.btn-secondary {
+    --bs-btn-color: #3E4C59;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #CBD2D9;
+    --bs-btn-hover-color: #1F2933;
+    --bs-btn-hover-bg: #F0F4F4;
+    --bs-btn-hover-border-color: #CBD2D9;
+    --bs-btn-active-color: #1F2933;
+    --bs-btn-active-bg: #E3E8E8;
+    --bs-btn-active-border-color: #CBD2D9;
+}
+
+/* ---------- 13) Küçük etiket rozetleri (ör. veterinerin hizmetleri) ---------- */
+.vk-rozet {
+    display: inline-block;
+    background: #E6F4F1;
+    color: var(--vk-koyu);
+    border: 1px solid #CDE9E3;
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+    margin: 2px 2px 2px 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
 /* ---------- 11) Tablo satırları: gri şerit yerine sade görünüm ---------- */
 
-/* Bootstrap'in gri şeritlerini kaldır: tüm satırlar beyaz */
-main .table-striped > tbody > tr:nth-of-type(odd) > * {
-    --bs-table-bg-type: #fff;
-    --bs-table-color-type: var(--vk-yazi);
+/* Bootstrap'in şerit rengini tablo seviyesinde şeffaf yap (tüm sürümlerde çalışır) */
+main .table {
+    --bs-table-striped-bg: transparent;
+    --bs-table-accent-bg: transparent;
 }
 
-/* Satırlar arasında ince ayırıcı çizgi */
-main .table > tbody > tr > * {
-    border-bottom: 1px solid #EEF2F2;
+    /* Satırlar arasında ince ayırıcı çizgi */
+    main .table > tbody > tr > * {
+        border-bottom: 1px solid #EEF2F2;
+    }
+
+    main .table > tbody > tr:last-child > * {
+        border-bottom: 0;
+    }
+
+    /* Fare ile üzerine gelince açık yeşil */
+    main .table > tbody > tr:hover > * {
+        background-color: #F3FAF8;
+    }
+
+/* ---------- 14) Küçük düzeltmeler ---------- */
+
+/* Kart içindeki detay listesi: ikinci bir kutu çizme */
+main .card dl.row {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    margin-bottom: 0;
 }
 
-main .table > tbody > tr:last-child > * {
-    border-bottom: 0;
-}
-
-/* Fare ile üzerine gelince açık yeşil */
-main .table > tbody > tr:hover > * {
-    --bs-table-bg-type: #F3FAF8;
-    background-color: #F3FAF8;
+/* Kod metinleri: pembe yerine tema rengi */
+code {
+    color: var(--vk-koyu);
+    background: #E6F4F1;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
 }

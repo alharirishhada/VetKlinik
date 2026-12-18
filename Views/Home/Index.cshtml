@@ -17,6 +17,33 @@
         new { Baslik = "Online Randevu", Metin = "Uygun hekim ve saati seçerek kolayca randevu alın.", Link = "Randevu Al", Controller = "Randevular", Action = "Create",
               Ikon = "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" }
     };
+    
+    // Admin: hayvan sahibi kartları yerine yönetim kartları gösterilir
+    if (User.IsInRole("Admin"))
+    {
+        kartlar = new[]
+        {
+            new { Baslik = "Veterinerler", Metin = "Hekimleri, uzmanlıklarını ve verdikleri hizmetleri yönetin.", Link = "Hekimleri Yönet", Controller = "Veterinerler", Action = "Index",
+                  Ikon = "M6 3v5a4 4 0 0 0 8 0V3M10 12v3a5 5 0 0 0 10 0v-2M20 11a1 1 0 1 1 0 .01" },
+            new { Baslik = "Hizmetler", Metin = "Klinik hizmetlerini süre ve ücretleriyle tanımlayın.", Link = "Hizmetleri Yönet", Controller = "Hizmetler", Action = "Index",
+                  Ikon = "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" },
+            new { Baslik = "Randevular", Metin = "Bekleyen randevuları onaylayın, reddedin veya düzenleyin.", Link = "Randevuları Gör", Controller = "Randevular", Action = "Index",
+                  Ikon = "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" }
+        };
+    }
+    // Veteriner: kendi randevu iş akışına yönelik kartlar
+    else if (veterinerMi)
+    {
+        kartlar = new[]
+        {
+            new { Baslik = "Randevularım", Metin = "Size gelen yeni randevuları onaylayın veya reddedin.", Link = "Randevularım", Controller = "Randevular", Action = "Index",
+                  Ikon = "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" },
+            new { Baslik = "Muayene Notu", Metin = "Onaylanan randevuyu tamamlarken muayene notunu girin.", Link = "Randevulara Git", Controller = "Randevular", Action = "Index",
+                  Ikon = "M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6" },
+            new { Baslik = "MCP Asistanı", Metin = "Yapay zekâ asistanı ile randevularınıza erişin.", Link = "MCP Anahtarım", Controller = "McpAnahtari", Action = "Index",
+                  Ikon = "M12 3v3M6 9h12v10H6zM9 13h.01M15 13h.01M10 16h4" }
+        };
+    }
 }
 
 @* ---------- Üst bölüm (hero) ---------- *@
@@ -99,12 +126,8 @@
                 </div>
                 <h2 class="h5 fw-bold mt-2 mb-0">@k.Baslik</h2>
                 <p class="vk-soluk mb-0">@k.Metin</p>
-
-                @* Veteriner bu sayfalara erişemediği için link gösterilmez *@
-                @if (!veterinerMi)
-                {
-                    <a class="fw-semibold text-decoration-none mt-auto pt-2" asp-controller="@k.Controller" asp-action="@k.Action">@k.Link →</a>
-                }
+                @* Her rolün kartları kendi erişebildiği sayfalara gider *@
+                <a class="fw-semibold text-decoration-none mt-auto pt-2" asp-controller="@k.Controller" asp-action="@k.Action">@k.Link →</a>
             </div>
         </div>
     }

@@ -80,7 +80,7 @@
                         }
 
                         @* Giriş yapan herkes: MCP anahtarı *@
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link @Aktif("McpAnahtari", null)" asp-area="" asp-controller="McpAnahtari" asp-action="Index">MCP Anahtarım</a>

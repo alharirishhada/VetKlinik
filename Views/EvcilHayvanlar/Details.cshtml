@@ -4,7 +4,7 @@
     ViewData["Title"] = Model.Ad;
 }
 
-<h1>🐾 @Model.Ad</h1>
+<h1>@Model.Ad</h1>
 <hr />
 
 <dl class="row">
@@ -31,7 +31,7 @@
 <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
 <hr />
 <div class="d-flex justify-content-between align-items-center">
-    <h3>💉 Aşı Kayıtları</h3>
+    <h3>Aşı Kayıtları</h3>
     <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-success">+ Aşı Ekle</a>
 </div>
 

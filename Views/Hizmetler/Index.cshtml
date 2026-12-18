@@ -27,7 +27,7 @@
                 <td>@item.Klinik?.Ad</td>
                 <td>@item.Ad</td>
                 <td>@item.SureDakika dk</td>
-                <td>@item.Ucret.ToString("N2") ₺</td>
+                <td>@item.Ucret.ToString("N0") ₺</td>
                 <td>
                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
                     <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detay</a>

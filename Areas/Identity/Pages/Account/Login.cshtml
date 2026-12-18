@@ -1,0 +1,59 @@
+﻿@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LoginModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    // Identity kütüphanesinin hazır (İngilizce) giriş sayfasının Türkçe sürümü.
+    ViewData["Title"] = "Giriş Yap";
+}
+
+
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <form id="account" method="post">
+            <div class="text-center mb-4">
+                <div class="vk-ikon mx-auto mb-3">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="6" cy="9" r="2" />
+                        <circle cx="10" cy="5" r="2" />
+                        <circle cx="14" cy="5" r="2" />
+                        <circle cx="18" cy="9" r="2" />
+                        <path d="M12 11c-3 0-6 4-6 7 0 2 2 2 3 2h6c1 0 3 0 3-2 0-3-3-7-6-7z" />
+                    </svg>
+                </div>
+                <h1 class="h3 fw-bold mb-1">Giriş Yap</h1>
+                <p class="vk-soluk mb-0">Hesabınıza giriş yapın</p>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">E-posta</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="ornek@mail.com" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">Şifre</label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" asp-for="Input.RememberMe" />
+                <label asp-for="Input.RememberMe" class="form-check-label">Beni hatırla</label>
+            </div>
+
+            <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Giriş Yap</button>
+
+            <p class="text-center small mt-3 mb-0">
+                Hesabınız yok mu?
+                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Üye olun</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -2,47 +2,126 @@
 
 @{
     ViewData["Title"] = "Admin Paneli";
+
+    // Özet kartları: sayı, etiket, yönetim sayfası
+    var kartlar = new[]
+    {
+        new { Sayi = Model.VeterinerSayisi, Etiket = "Veteriner", Controller = "Veterinerler" },
+        new { Sayi = Model.HizmetSayisi, Etiket = "Hizmet", Controller = "Hizmetler" },
+        new { Sayi = Model.KlinikSayisi, Etiket = "Klinik", Controller = "Klinikler" },
+        new { Sayi = Model.UyeSayisi, Etiket = "Üye", Controller = "" },
+        new { Sayi = Model.HayvanSayisi, Etiket = "Evcil Hayvan", Controller = "EvcilHayvanlar" },
+        new { Sayi = Model.RandevuSayisi, Etiket = "Randevu", Controller = "Randevular" }
+    };
 }
 
 <h1>Admin Paneli</h1>
-<hr />
 
-<div class="row g-4 mb-4">
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h2>@Model.KlinikSayisi</h2>
-                <p class="mb-2">Klinik</p>
-                <a asp-controller="Klinikler" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
+@* ---------- 1) Özet sayılar ---------- *@
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    @foreach (var k in kartlar)
+    {
+        <div class="col">
+            <div class="vk-kart text-center py-3 px-2">
+                <div class="display-6 fw-bold" style="color: var(--vk-baslik)">@k.Sayi</div>
+                <div class="vk-soluk mb-2">@k.Etiket</div>
+                @if (!string.IsNullOrEmpty(k.Controller))
+                {
+                    <a class="small fw-semibold text-decoration-none" asp-controller="@k.Controller" asp-action="Index">Yönet →</a>
+                }
             </div>
         </div>
+    }
+</div>
+
+<div class="row g-4">
+    @* ---------- 2) Onay bekleyen randevular ---------- *@
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <h2 class="h5 fw-bold mb-0">
+                Onay Bekleyen Randevular
+                <span class="badge bg-warning text-dark ms-1">@Model.BekleyenRandevuSayisi</span>
+            </h2>
+            <a asp-controller="Randevular" asp-action="Index" class="small fw-semibold text-decoration-none">Tümü →</a>
+        </div>
+
+        @if (!Model.BekleyenRandevular.Any())
+        {
+            <div class="alert alert-success">Onay bekleyen randevu yok.</div>
+        }
+        else
+        {
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Hayvan</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.BekleyenRandevular)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@r.EvcilHayvan?.Ad</td>
+                            <td>@r.Hizmet?.Ad</td>
+                            <td>@r.Veteriner?.AdSoyad</td>
+                            <td class="text-end text-nowrap">
+                                @* Onay/ret işlemleri RandevularController'daki aynı action'lara gider *@
+                                <form asp-controller="Randevular" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <form asp-controller="Randevular" asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h2>@Model.HizmetSayisi</h2>
-                <p class="mb-2">Hizmet</p>
-                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h2>@Model.VeterinerSayisi</h2>
-                <p class="mb-2">Veteriner</p>
-                <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h2>@Model.UyeSayisi</h2>
-                <p class="mb-2">Üye</p>
-            </div>
-        </div>
+
+    @* ---------- 3) Hizmet türüne göre randevu ve ciro raporu ---------- *@
+    <div class="col-lg-5">
+        <h2 class="h5 fw-bold mb-2">Hizmet Raporu</h2>
+
+        <table class="table align-middle mb-1">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th class="text-end">Randevu</th>
+                    <th class="text-end">Ciro</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.HizmetRaporu)
+                {
+                    <tr>
+                        <td>@s.HizmetAdi</td>
+                        <td class="text-end">@s.RandevuSayisi</td>
+                        <td class="text-end text-nowrap">@s.Ciro.ToString("N0") ₺</td>
+                    </tr>
+                }
+                <tr class="fw-bold">
+                    <td>Toplam</td>
+                    <td class="text-end">@Model.HizmetRaporu.Sum(s => s.RandevuSayisi)</td>
+                    <td class="text-end text-nowrap">@Model.HizmetRaporu.Sum(s => s.Ciro).ToString("N0") ₺</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="vk-soluk small">
+            İptal edilen ve reddedilen randevular hariçtir.
+            Aynı rapor REST API'de: <code>GET /api/raporlar/hizmetler</code>
+        </p>
     </div>
 </div>
 
-<a asp-controller="MusaitlikSaatleri" asp-action="Index" class="btn btn-outline-secondary">Müsaitlik Saatleri</a>
+@* ---------- 4) Hızlı bağlantılar ---------- *@
+<div class="mt-4 d-flex flex-wrap gap-2">
+    <a asp-controller="MusaitlikSaatleri" asp-action="Index" class="btn btn-outline-primary">Müsaitlik Saatleri</a>
+    <a href="/swagger" class="btn btn-outline-primary">REST API (Swagger)</a>
+</div>

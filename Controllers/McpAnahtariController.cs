@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
-
 // Kullanıcının yapay zekâ asistanına vereceği MCP anahtarını yönetir
-[Authorize]
+// MCP araçları evcil hayvan sahibine yönelik olduğu için sayfa sadece Uye rolüne açık
+[Authorize(Roles = "Uye")]
 public class McpAnahtariController : Controller
 {
     private readonly UserManager<IdentityUser> _userManager;

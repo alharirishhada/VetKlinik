@@ -1,0 +1,28 @@
+﻿@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.AccessDeniedModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    // Identity kütüphanesinin hazır (İngilizce) "Access denied" sayfasının Türkçe sürümü.
+    // Kullanıcı yetkisi olmayan bir sayfayı (ör. adres çubuğuna /Klinikler yazarak) açmaya çalışırsa gösterilir.
+    ViewData["Title"] = "Erişim Engellendi";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="vk-kart text-center">
+            <div class="vk-ikon mx-auto mb-3">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+            </div>
+            <h1 class="h3 fw-bold mb-2">Erişim Engellendi</h1>
+            <p class="vk-soluk mb-4">
+                Bu sayfayı görüntüleme yetkiniz bulunmuyor.
+                Farklı bir hesapla giriş yapmanız gerekiyorsa çıkış yapıp tekrar deneyin.
+            </p>
+            <a class="btn btn-primary px-4" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfaya Dön</a>
+        </div>
+    </div>
+</div>
