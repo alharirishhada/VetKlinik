@@ -1,57 +1,111 @@
-﻿@{
+﻿@using VetKlinik.Models
+@{
     ViewData["Title"] = "Ana Sayfa";
+
+    var yaklasan = ViewBag.YaklasanRandevu as Randevu;
+    var klinik = ViewBag.Klinik as Klinik;
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    var veterinerMi = User.IsInRole("Veteriner");
+
+    // Bilgi kartları: başlık, açıklama, link metni, controller, action, ikon (SVG path)
+    var kartlar = new[]
+    {
+        new { Baslik = "Evcil Hayvanlarınız", Metin = "Tür, ırk, doğum tarihi ve kilo bilgileriyle hayvanlarınızı kaydedin.", Link = "Hayvanlarım", Controller = "EvcilHayvanlar", Action = "Index",
+              Ikon = "M12 11c-3 0-6 4-6 7 0 2 2 2 3 2h6c1 0 3 0 3-2 0-3-3-7-6-7zM6 9a2 2 0 1 0 0-.01M10 5a2 2 0 1 0 0-.01M14 5a2 2 0 1 0 0-.01M18 9a2 2 0 1 0 0-.01" },
+        new { Baslik = "Aşı Takvimi", Metin = "Yapılan aşıları ve yaklaşan dozları tek ekranda takip edin.", Link = "Aşıları Gör", Controller = "EvcilHayvanlar", Action = "Index",
+              Ikon = "M18 2l4 4M17 7l3-3M19 9L8.7 19.3a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6" },
+        new { Baslik = "Online Randevu", Metin = "Uygun hekim ve saati seçerek kolayca randevu alın.", Link = "Randevu Al", Controller = "Randevular", Action = "Create",
+              Ikon = "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" }
+    };
 }
 
-<div class="p-5 mb-4 bg-light rounded-3 text-center">
-    <h1 class="display-5 fw-bold">🐾 VetKlinik</h1>
-    <p class="fs-5 text-muted">
-        Veteriner Kliniği Randevu ve Hasta Takip Sistemi
-    </p>
-    <p>
-        Evcil hayvanlarınızı kaydedin, aşı takvimini takip edin
-        ve uygun veteriner hekimden kolayca randevu alın.
-    </p>
+@* ---------- Üst bölüm (hero) ---------- *@
+<section class="vk-hero mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+            <span class="vk-etiket">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <h1 class="display-6 fw-bold mt-2 mb-3">Evcil dostunuzun sağlığı, tek bir yerde.</h1>
+            <p class="vk-soluk fs-5 mb-4">
+                Hayvanlarınızı kaydedin, aşı takvimini takip edin ve uygun veteriner hekimden kolayca randevu alın.
+            </p>
 
-    @if (!User.Identity!.IsAuthenticated)
-    {
-        <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
-        <a class="btn btn-outline-primary btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
-    }
-    else
-    {
-        <p class="fs-5">Hoş geldiniz, <strong>@User.Identity.Name</strong> 👋</p>
-    }
-</div>
+            @* Butonlar kullanıcının rolüne göre değişir *@
+            <div class="d-flex flex-wrap gap-2">
+                @if (!girisYapti)
+                {
+                    <a class="btn btn-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
+                    <a class="btn btn-outline-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+                }
+                else if (User.IsInRole("Uye"))
+                {
+                    <a class="btn btn-primary btn-lg px-4" asp-controller="Randevular" asp-action="Create">Randevu Al</a>
+                    <a class="btn btn-outline-primary btn-lg px-4" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a>
+                }
+                else if (veterinerMi)
+                {
+                    <a class="btn btn-primary btn-lg px-4" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-primary btn-lg px-4" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+                    <a class="btn btn-outline-primary btn-lg px-4" asp-controller="Randevular" asp-action="Index">Tüm Randevular</a>
+                }
+            </div>
+        </div>
 
-<div class="row text-center g-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h3>🏥</h3>
-                <h5 class="card-title">Klinikler</h5>
-                <p class="card-text">Kliniklerimiz ve çalışma saatleri.</p>
-                <a asp-controller="Klinikler" asp-action="Index" class="btn btn-outline-secondary">Görüntüle</a>
+        @* Sağ kutu: üyenin en yakın randevusu, yoksa klinik bilgisi *@
+        <div class="col-lg-5">
+            <div class="vk-randevu-kutu">
+                @if (yaklasan != null)
+                {
+                    <div class="fw-semibold small mb-2" style="color: var(--vk-ana)">Yaklaşan randevunuz</div>
+                    <div class="fs-5 fw-bold">@yaklasan.EvcilHayvan?.Ad · @yaklasan.Hizmet?.Ad</div>
+                    <div class="vk-soluk mb-3">
+                        @yaklasan.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") – @yaklasan.BitisZamani.ToString("HH:mm")
+                        · @yaklasan.Veteriner?.AdSoyad
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge @yaklasan.Durum.RozetSinifi()">@yaklasan.Durum.Ad()</span>
+                        <a class="small fw-semibold text-decoration-none" asp-controller="Randevular" asp-action="Index">Tüm randevular →</a>
+                    </div>
+                }
+                else if (klinik != null)
+                {
+                    <div class="fw-semibold small mb-2" style="color: var(--vk-ana)">Kliniğimiz</div>
+                    <div class="fs-5 fw-bold">@klinik.Ad</div>
+                    <div class="vk-soluk">
+                        Çalışma saatleri: @klinik.AcilisSaati.ToString("HH:mm") – @klinik.KapanisSaati.ToString("HH:mm")
+                    </div>
+                    @if (!string.IsNullOrEmpty(klinik.Adres))
+                    {
+                        <div class="vk-soluk">@klinik.Adres</div>
+                    }
+                }
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h3>💉</h3>
-                <h5 class="card-title">Hizmetler</h5>
-                <p class="card-text">Muayene, aşı, kısırlaştırma ve daha fazlası.</p>
-                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-secondary">Görüntüle</a>
+</section>
+
+@* ---------- Bilgi kartları ---------- *@
+<div class="row g-4">
+    @foreach (var k in kartlar)
+    {
+        <div class="col-md-4">
+            <div class="vk-kart d-flex flex-column gap-2">
+                <div class="vk-ikon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="@k.Ikon" />
+                    </svg>
+                </div>
+                <h2 class="h5 fw-bold mt-2 mb-0">@k.Baslik</h2>
+                <p class="vk-soluk mb-0">@k.Metin</p>
+
+                @* Veteriner bu sayfalara erişemediği için link gösterilmez *@
+                @if (!veterinerMi)
+                {
+                    <a class="fw-semibold text-decoration-none mt-auto pt-2" asp-controller="@k.Controller" asp-action="@k.Action">@k.Link →</a>
+                }
             </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h3>📅</h3>
-                <h5 class="card-title">Randevu</h5>
-                <p class="card-text">Uygun hekim ve saati seçerek online randevu alın.</p>
-                <span class="btn btn-outline-secondary disabled">Yakında</span>
-            </div>
-        </div>
-    </div>
+    }
 </div>

@@ -89,7 +89,12 @@ else
                         {
                             <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">Sil</a>
                         }
-
+                        
+                        @* Admin: bekleyen veya onaylı randevuyu düzenle (tarih, saat, hekim, hizmet) *@
+                        @if (adminMi && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+                        {
+                            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                        }
                         @* Admin / veteriner: bekleyen randevuyu onayla veya reddet.
                            Durum değiştiren işlemler POST ile yapılır (CSRF korumalı) *@
                         @if (yonetebilir && r.Durum == RandevuDurumu.Bekliyor)

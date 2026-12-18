@@ -1,31 +1,374 @@
+/* =====================================================================
+   VetKlinik – Genel stil dosyası
+   Tema: Yeşil (veteriner / sağlık), Bootstrap 5 üzerine
+   ===================================================================== */
+
+/* ---------- 1) Renk değişkenleri (tek yerden yönetilir) ---------- */
+:root {
+    --vk-koyu: #115E59; /* üst bar ve footer */
+    --vk-ana: #0F766E; /* butonlar, linkler, ikonlar */
+    --vk-baslik: #134E48; /* başlıklar */
+    --vk-acik: #F0F7F6; /* açık yeşil kutular */
+    --vk-zemin: #F6F8F8; /* sayfa arka planı */
+    --vk-kenar: #E3E8E8; /* kenarlıklar */
+    --vk-vurgu: #FCD34D; /* sarı vurgu (logo, aktif menü) */
+    --vk-yazi: #1F2933; /* normal yazı */
+    --vk-soluk: #52606D; /* açıklama yazıları */
+}
+
+/* ---------- 2) Genel ---------- */
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    background: var(--vk-zemin);
+    color: var(--vk-yazi);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+a {
+    color: var(--vk-ana);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    a:hover {
+        color: var(--vk-koyu);
+    }
+
+h1, h2, h3, h4 {
+    color: var(--vk-baslik);
+}
+
+/* ---------- 3) Bootstrap butonlarını yeşile çevir ---------- */
+.btn-primary,
+.btn-success {
+    --bs-btn-bg: var(--vk-ana);
+    --bs-btn-border-color: var(--vk-ana);
+    --bs-btn-hover-bg: var(--vk-koyu);
+    --bs-btn-hover-border-color: var(--vk-koyu);
+    --bs-btn-active-bg: var(--vk-koyu);
+    --bs-btn-active-border-color: var(--vk-koyu);
+    --bs-btn-disabled-bg: var(--vk-ana);
+    --bs-btn-disabled-border-color: var(--vk-ana);
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+    --bs-btn-color: var(--vk-ana);
+    --bs-btn-border-color: var(--vk-ana);
+    --bs-btn-hover-bg: var(--vk-ana);
+    --bs-btn-hover-border-color: var(--vk-ana);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--vk-koyu);
+    --bs-btn-active-border-color: var(--vk-koyu);
+}
+
+/* Form odak rengi */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--vk-ana);
+    box-shadow: 0 0 0 0.25rem rgba(15, 118, 110, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--vk-ana);
+    border-color: var(--vk-ana);
+}
+
+/* ---------- 4) Üst bar (navbar) ---------- */
+.vk-navbar {
+    background: var(--vk-koyu);
+}
+
+    .vk-navbar .navbar-brand {
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .vk-navbar .nav-link {
+        color: #CCEDE8;
+    }
+
+        .vk-navbar .nav-link:hover,
+        .vk-navbar .nav-link:focus {
+            color: #fff;
+        }
+
+        /* Aktif sayfa: sarı alt çizgi */
+        .vk-navbar .nav-link.active {
+            color: #fff;
+            font-weight: 600;
+            border-bottom: 2px solid var(--vk-vurgu);
+        }
+
+.vk-cikis {
+    color: #fff;
+    border: 1px solid #5FB3A8;
+}
+
+    .vk-cikis:hover {
+        color: var(--vk-koyu);
+        background: #fff;
+    }
+
+/* ---------- 5) Ana sayfa bileşenleri ---------- */
+.vk-hero {
+    background: #fff;
+    border: 1px solid var(--vk-kenar);
+    border-radius: 16px;
+    padding: 44px;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.08);
+}
+
+.vk-etiket {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vk-ana);
+}
+
+.vk-randevu-kutu {
+    background: var(--vk-acik);
+    border: 1px solid #D3EAE5;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.vk-kart {
+    background: #fff;
+    border: 1px solid var(--vk-kenar);
+    border-top: 4px solid var(--vk-ana);
+    border-radius: 14px;
+    padding: 28px;
+    height: 100%;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.08);
+}
+
+.vk-ikon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--vk-ana);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vk-soluk {
+    color: var(--vk-soluk);
+}
+
+/* ---------- 6) Tablolar ---------- */
+.table {
+    background: #fff;
+}
+
+    .table thead th {
+        background: #F0F4F4;
+        color: #3E4C59;
+        font-weight: 600;
+    }
+
+/* ---------- 7) Footer ---------- */
+.vk-footer {
+    background: var(--vk-koyu);
+    color: #CCEDE8;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* ---------- 8) Liste, form ve detay sayfaları (tüm sayfalara otomatik) ---------- */
+main h1 {
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+main hr {
+    border-color: var(--vk-kenar);
+    opacity: 1;
+}
+
+/* Tablolar: beyaz kart görünümü */
+main .table {
+    border: 1px solid var(--vk-kenar);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.06);
+}
+
+    main .table > :not(caption) > * > * {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+    }
+
+    main .table tbody tr:hover > * {
+        background-color: #F3FAF8;
+    }
+
+    main .table .btn {
+        margin: 2px;
+    }
+
+/* Create / Edit formları: beyaz kutu */
+main .col-md-4 > form,
+main .col-md-6 > form,
+main .col-md-8 > form {
+    background: #fff;
+    border: 1px solid var(--vk-kenar);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.06);
+}
+
+main .form-group {
+    margin-bottom: 1rem;
+}
+
+main label.control-label,
+main .form-label {
+    font-weight: 600;
+    color: #3E4C59;
+}
+
+/* Details sayfaları */
+main dl.row {
+    background: #fff;
+    border: 1px solid var(--vk-kenar);
+    border-radius: 12px;
+    padding: 20px;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Kartlar, uyarılar ve rozetler */
+.card {
+    border-color: var(--vk-kenar);
+    border-radius: 12px;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+.badge {
+    font-weight: 600;
+    padding: 0.45em 0.75em;
+    border-radius: 999px;
+}
+
+/* ---------- 9) Butonlar: sade ve temaya uygun ---------- */
+
+/* Düzenle (btn-warning): açık yeşil */
+.btn-warning {
+    --bs-btn-color: var(--vk-ana);
+    --bs-btn-bg: #E6F4F1;
+    --bs-btn-border-color: #CDE9E3;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--vk-ana);
+    --bs-btn-hover-border-color: var(--vk-ana);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--vk-koyu);
+    --bs-btn-active-border-color: var(--vk-koyu);
+}
+
+/* Detay (btn-info): açık gri */
+.btn-info {
+    --bs-btn-color: #3E4C59;
+    --bs-btn-bg: #F0F4F4;
+    --bs-btn-border-color: #DDE3E3;
+    --bs-btn-hover-color: #1F2933;
+    --bs-btn-hover-bg: #E3E8E8;
+    --bs-btn-hover-border-color: #CBD2D9;
+    --bs-btn-active-color: #1F2933;
+    --bs-btn-active-bg: #CBD2D9;
+    --bs-btn-active-border-color: #CBD2D9;
+}
+
+/* Tablo içindeki Sil / Reddet (btn-danger): ince kırmızı çerçeve */
+main .table .btn-danger {
+    --bs-btn-color: #B91C1C;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #FCA5A5;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #DC2626;
+    --bs-btn-hover-border-color: #DC2626;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #B91C1C;
+    --bs-btn-active-border-color: #B91C1C;
+}
+
+/* Tablo içindeki tüm butonlar: küçük ve düzenli */
+main .table .btn {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 8px;
+}
+
+/* ---------- 10) Sayfa başlığı ve arama formları ---------- */
+
+/* Sayfa başlığı: altında ince çizgi, butonla arasında boşluk */
+main > h1:first-child {
+    font-size: 2rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 2px solid var(--vk-kenar);
+}
+
+    /* Başlıktan hemen sonra gelen <hr> gereksiz (çizgi zaten var) */
+    main > h1:first-child + hr {
+        display: none;
+    }
+
+    /* Başlığın altındaki "+ Yeni ..." butonu */
+    main > h1:first-child + p {
+        margin-bottom: 1.25rem;
+    }
+
+/* Arama / filtre formları (ör. Randevu Al): beyaz kutu */
+main form.row {
+    background: #fff;
+    border: 1px solid var(--vk-kenar);
+    border-radius: 12px;
+    padding: 20px 12px;
+    margin-left: 0;
+    margin-right: 0;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.06);
+}
+
+/* ---------- 11) Tablo satırları: gri şerit yerine sade görünüm ---------- */
+
+/* Bootstrap'in gri şeritlerini kaldır: tüm satırlar beyaz */
+main .table-striped > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-bg-type: #fff;
+    --bs-table-color-type: var(--vk-yazi);
+}
+
+/* Satırlar arasında ince ayırıcı çizgi */
+main .table > tbody > tr > * {
+    border-bottom: 1px solid #EEF2F2;
+}
+
+main .table > tbody > tr:last-child > * {
+    border-bottom: 0;
+}
+
+/* Fare ile üzerine gelince açık yeşil */
+main .table > tbody > tr:hover > * {
+    --bs-table-bg-type: #F3FAF8;
+    background-color: #F3FAF8;
 }

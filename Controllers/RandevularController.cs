@@ -231,7 +231,76 @@ public class RandevularController : Controller
         TempData["Basari"] = "Randevu tamamlandı, muayene notu kaydedildi.";
         return RedirectToAction(nameof(Index));
     }
+    // GET: Randevular/Edit/5  (sadece Admin)
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var randevu = await ErisilebilenRandevular().FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null) return NotFound();
 
+        // Tamamlanan, reddedilen veya iptal edilen randevu düzenlenemez
+        if (randevu.Durum != RandevuDurumu.Bekliyor && randevu.Durum != RandevuDurumu.Onaylandi)
+        {
+            TempData["Hata"] = "Sadece bekleyen veya onaylanmış randevular düzenlenebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var model = new RandevuDuzenleViewModel
+        {
+            Id = randevu.Id,
+            HayvanAdi = randevu.EvcilHayvan?.Ad,
+            SahipEmail = randevu.EvcilHayvan?.Sahip?.Email,
+            HizmetId = randevu.HizmetId,
+            VeterinerId = randevu.VeterinerId,
+            Tarih = DateOnly.FromDateTime(randevu.BaslangicZamani),
+            Saat = TimeOnly.FromDateTime(randevu.BaslangicZamani)
+        };
+
+        await DuzenleListeleriniDoldurAsync(model);
+        return View(model);
+    }
+
+    // POST: Randevular/Edit/5  (sadece Admin)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int id, RandevuDuzenleViewModel model)
+    {
+        if (id != model.Id) return NotFound();
+
+        // Sunucu tarafı doğrulama
+        if (!ModelState.IsValid)
+        {
+            await DuzenleListeleriniDoldurAsync(model);
+            return View(model);
+        }
+
+        // İş kuralları servis katmanında (oluşturma ile aynı kurallar)
+        var sonuc = await _randevuServisi.RandevuGuncelleAsync(
+            model.Id, model.HizmetId, model.VeterinerId, model.Tarih.ToDateTime(model.Saat));
+
+        if (sonuc.Basarili)
+        {
+            TempData["Basari"] = "Randevu güncellendi ve yeniden onay için 'Bekliyor' durumuna alındı.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Kural ihlali: nedenini formda göster
+        ModelState.AddModelError(string.Empty, sonuc.Hata!);
+        await DuzenleListeleriniDoldurAsync(model);
+        return View(model);
+    }
+
+    // Düzenleme formundaki hizmet ve veteriner listelerini doldurur
+    private async Task DuzenleListeleriniDoldurAsync(RandevuDuzenleViewModel model)
+    {
+        var hizmetler = (await _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync())
+            .Select(h => new { h.Id, Metin = $"{h.Ad} ({h.SureDakika} dk – {h.Ucret:N0} ₺)" });
+        model.Hizmetler = new SelectList(hizmetler, "Id", "Metin", model.HizmetId);
+
+        var veterinerler = await _context.Veterinerler.OrderBy(v => v.AdSoyad).ToListAsync();
+        model.Veterinerler = new SelectList(veterinerler, "Id", "AdSoyad", model.VeterinerId);
+    }
     // GET: Randevular/Delete/5  (sadece Admin)
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)

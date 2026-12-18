@@ -1,0 +1,67 @@
+﻿@model VetKlinik.Models.RandevuDuzenleViewModel
+
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+}
+
+<h1>Randevu Düzenle</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            @* Kural ihlali mesajları (ör. saat dolu) burada görünür *@
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="HayvanAdi" />
+            <input type="hidden" asp-for="SahipEmail" />
+
+            @* Değiştirilemeyen bilgiler *@
+            <div class="mb-3">
+                <div class="form-label">Evcil Hayvan</div>
+                <div class="fw-semibold">@Model.HayvanAdi <span class="vk-soluk fw-normal">(@Model.SahipEmail)</span></div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select"></select>
+                <span asp-validation-for="HizmetId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select"></select>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Tarih" class="form-label"></label>
+                    <input asp-for="Tarih" type="date" class="form-control" />
+                    <span asp-validation-for="Tarih" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <input asp-for="Saat" type="time" class="form-control" />
+                    <span asp-validation-for="Saat" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-info small">
+                Kaydettikten sonra randevu yeniden onay için <strong>Bekliyor</strong> durumuna alınır.
+                Seçilen hekimin bu hizmeti verip vermediği, çalışma saatleri ve diğer randevularla çakışma kontrol edilir.
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
